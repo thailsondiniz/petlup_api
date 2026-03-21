@@ -7,14 +7,17 @@ const express = require('express');
 const cors = require('cors');
 const userRoutes = require('./src/routes/userRoutes');
 const petRoutes = require('./src/routes/petRoutes');
+const enumsRoutes = require("./src/routes/enums");
 const app = express();
 app.use(express.json());
 app.use(cors()); 
+app.use('/uploads', express.static('uploads'));
 const port = process.env.PORT || 3000;
 
 // Rotas
 app.use('/api/users', userRoutes);
-app.use('/api/pets', petRoutes)
+app.use('/api/pets', petRoutes);
+app.use("/api/enums", enumsRoutes);
 
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('Conectado ao MongoDB'))

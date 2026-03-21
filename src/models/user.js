@@ -16,6 +16,11 @@ const userSchema = mongoose.Schema({
         required: [true, 'Por favor adicione um telefone'],
         unique: true,
     },
+    descricao: {
+        type: String,
+        unique: true,
+    },
+    imagemPerfil: [{ type: String }],
     password: {
         type: String,
         required: [true, 'Por favor adicione uma senha'],
