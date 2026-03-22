@@ -1,0 +1,35 @@
+###GET DE PETS
+GET http://localhost:3000/api/pets
+####GET DE PETS POR ID
+GET http://localhost:3000/api/pets/6877055896718d45eb6822b3
+###GET DE PETS POR USUÁRIO
+GET http://localhost:3000/api/pets/meus
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4M2UzM2RlZmZmNDgwNTg0NWFhNjU5NiIsImlhdCI6MTc3NDExNzk3NywiZXhwIjoxNzc2NzA5OTc3fQ.10osGSt_Zg2Eu_ZmJYgRL11kth921VoI-oMSJcDzkyw
+####POST DE PETS
+# POST http://localhost:3000/api/pets
+# Content-Type: application/json
+# Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4M2UzM2RlZmZmNDgwNTg0NWFhNjU5NiIsImlhdCI6MTc3NDExNzk3NywiZXhwIjoxNzc2NzA5OTc3fQ.10osGSt_Zg2Eu_ZmJYgRL11kth921VoI-oMSJcDzkyw
+
+# {
+#     "especie": "Cachorro",
+#     "nome": "Loki",
+#     "raca": "Poodle",
+#     "idade": 1,
+#     "sexo": "Macho",
+#     "descricao": "Um cachorro atentado",
+#     "imagens": "https://jpimg.com.br/uploads/2023/07/14-racas-de-cachorro-para-familias-com-criancas.jpg"
+# }
+
+### UPDATE de pet
+PUT http://localhost:3000/api/pets/69c012fed1768f38a82196bf
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4M2UzM2RlZmZmNDgwNTg0NWFhNjU5NiIsImlhdCI6MTc3NDE5NTg3NSwiZXhwIjoxNzc2Nzg3ODc1fQ.d8kzG7Ya0pvwp0z8L4Y7NJK2XEoSPREY2hn_ztMP7LM
+
+{
+    "sexo": "Fêmea"
+}
+
+
+####DELETE PET POR ID
+DELETE http://localhost:3000/api/pets/6879851d1327ae1e5fda47cb
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4M2UzM2RlZmZmNDgwNTg0NWFhNjU5NiIsImlhdCI6MTc3NDExNzk3NywiZXhwIjoxNzc2NzA5OTc3fQ.10osGSt_Zg2Eu_ZmJYgRL11kth921VoI-oMSJcDzkyw
