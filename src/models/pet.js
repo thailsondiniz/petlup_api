@@ -2,13 +2,13 @@ const mongoose = require('mongoose');
 const { todasRacas } = require("../models/enum");
 const petSchema = new mongoose.Schema(
   {
-    especie: { type: String, enum: ['Cachorro', 'Gato'] },
-    nome: String,
+    especie: { type: String, enum: ['Cachorro', 'Gato'], required: true },
+    nome: { type: String, required: true },
     raca: { type: String, enum: todasRacas, required: true },
-    idade: String,
-    sexo: { type: String, enum: ['Macho', 'Femea'] },
-    descricao: String,
-    imagens: [{ type: String }],
+    idade: { type: String, required: true },
+    sexo: { type: String, enum: ['Macho', 'Femea'], required: true },
+    descricao: { type: String },
+    imagens: [{ type: String, required: true }],
     usuario: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'user',
