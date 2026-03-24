@@ -23,14 +23,14 @@ const upload = multer({ storage });
 router.get('/', getAllPets);
 // Criar novo pet
 router.post('/', protect, upload.array('imagens', 3), createPet);
-//buscar pets do usuario
+//buscar pets do usuario (deve vir ANTES de /:id)
 router.get('/meus', protect, getPetByUserId);
+// Buscar pet por ID
+router.get('/:id', getPetById);
 // Atualizar pet
 router.put('/:id', protect, updatePet);
 // Deletar pet por ID
 router.delete('/:id', protect, deletePetById);
-// Buscar pet por ID
-router.get('/:id', getPetById);
 
 
 module.exports = router;

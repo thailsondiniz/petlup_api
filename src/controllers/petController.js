@@ -3,7 +3,7 @@ const Pet = require("../models/pet");
 
 exports.getAllPets = async (req, res) => {
   try {
-    const pets = await petService.getAllPets(20);
+    const pets = await petService.getAllPets(8);
     res.status(200).json({
       message: "Pets encontrados com sucesso",
       data: pets,

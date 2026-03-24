@@ -12,7 +12,7 @@ class PetService {
 
   async getPetById(id) {
     try {
-      const pet = await Pet.findById({ _id: id });
+      const pet = await Pet.findById(id);
       return pet;
     } catch (error) {
       throw new Error("Erro ao buscar o pet: " + error.message);

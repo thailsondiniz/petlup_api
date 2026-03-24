@@ -11,10 +11,10 @@ const enumsRoutes = require("./src/routes/enums");
 const app = express();
 app.use(express.json());
 app.use(cors()); 
-app.use('/uploads', express.static('uploads'));
 const port = process.env.PORT || 3000;
 
 // Rotas
+app.use('/uploads', express.static('uploads'));
 app.use('/api/users', userRoutes);
 app.use('/api/pets', petRoutes);
 app.use("/api/enums", enumsRoutes);
