@@ -9,7 +9,6 @@ exports.getAllPets = async (req, res) => {
       data: pets,
     });
   } catch (error) {
-    // console.log('Erro ao buscar os pets: ' + error.message);
     res.status(500).json({
       message: "Erro ao buscar os pets",
       error: error.message,
@@ -45,17 +44,10 @@ exports.getPetByUserId = async (req, res) => {
 };
 exports.createPet = async (req, res) => {
   try {
-    const { especie, nome, raca, idade, sexo, descricao } = req.body;
-    const imagens = req.files.map((file) => file.filename);
     const novoPet = await petService.createPet({
-      especie,
-      nome,
-      raca,
-      idade,
-      sexo,
-      descricao,
-      imagens,
-      usuario: req.user._id,
+      body: req.body,
+      files: req.files,
+      userId: req.user._id,
     });
     res.status(201).json({
       message: "Pet cadastrado com sucesso",
@@ -70,23 +62,24 @@ exports.createPet = async (req, res) => {
 };
 exports.updatePet = async (req, res) => {
   try {
-    const pet = await Pet.findById(req.params.id);
-
-    if (!pet) {
-      return res.status(404).send("Pet não encontrado");
-    }
-
-    if (pet.usuario.toString() !== req.user._id.toString()) {
-      return res
-        .status(403)
-        .send("Você não tem permissão para atualizar este pet");
-    }
-    const petAtualizado = await petService.updatePet(req.params.id, req.body);
+    const petAtualizado = await petService.updatePet(
+      req.params.id,
+      req.user._id,
+      req.body,
+    );
     res.json({
       message: "Pet atualizado com sucesso",
       data: petAtualizado,
     });
   } catch (error) {
+
+    if(error.message === 'NOT_FOUND') {
+      return res.status(404).send("Pet não encontrado");
+    }
+
+    if(error.message === 'FORBIDDEN') {
+      return res.status(403).send("Usuário não autorizado a atualizar este pet");
+    }
     res.status(500).json({
       message: "Erro ao atualizar o pet",
       error: error.message,
