@@ -1,6 +1,5 @@
 const express = require('express');
 const router = express.Router();
-const Pet = require('../models/pet');
 const { protect } = require('../middleware/auth');
 const path = require('path');
 const multer = require('multer');
