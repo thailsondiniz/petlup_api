@@ -7,6 +7,7 @@ const express = require('express');
 const cors = require('cors');
 const userRoutes = require('./src/routes/userRoutes');
 const petRoutes = require('./src/routes/petRoutes');
+const postRoutes = require('./src/routes/postRoutes')
 const enumsRoutes = require("./src/routes/enums");
 const app = express();
 app.use(express.json());
@@ -18,6 +19,7 @@ app.use('/uploads', express.static('uploads'));
 app.use('/api/users', userRoutes);
 app.use('/api/pets', petRoutes);
 app.use("/api/enums", enumsRoutes);
+app.use("/api/posts", postRoutes)
 
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('Conectado ao MongoDB'))

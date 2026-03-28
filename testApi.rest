@@ -33,3 +33,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4M2UzM2RlZ
 ####DELETE PET POR ID
 DELETE http://localhost:3000/api/pets/6879851d1327ae1e5fda47cb
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4M2UzM2RlZmZmNDgwNTg0NWFhNjU5NiIsImlhdCI6MTc3NDExNzk3NywiZXhwIjoxNzc2NzA5OTc3fQ.10osGSt_Zg2Eu_ZmJYgRL11kth921VoI-oMSJcDzkyw
+
+
+###GET POSTS
+GET http://localhost:3000/api/posts
