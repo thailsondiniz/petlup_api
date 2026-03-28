@@ -1,6 +1,8 @@
 # Ignorar variáveis de ambiente
 .env
 
+# Ignorar imagens enviadas
+uploads/
 # Ignorar dependências
 node_modules/
 
