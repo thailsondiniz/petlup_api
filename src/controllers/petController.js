@@ -3,7 +3,8 @@ const Pet = require("../models/pet");
 
 exports.getAllPets = async (req, res) => {
   try {
-    const pets = await petService.getAllPets(8);
+    const limit = parseInt(req.query.limit) || 8;
+    const pets = await petService.getAllPets(limit);
     res.status(200).json({
       message: "Pets encontrados com sucesso",
       data: pets,
