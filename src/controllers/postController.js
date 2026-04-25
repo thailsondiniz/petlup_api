@@ -5,7 +5,7 @@ exports.getAllPosts = async (req, res) => {
     const posts = await PostService.getAllPosts(10);
     res.status(200).json({
       message: "Posts encontrados com sucesso",
-      data: posts,
+      dataPosts: posts,
     });
   } catch (error) {
     res.status(500).json({

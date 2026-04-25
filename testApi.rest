@@ -1,6 +1,8 @@
 ###GET DE PETS
 GET http://localhost:3000/api/pets
 ####GET DE PETS POR ID
+GET http://localhost:3000/api/pets/old?limit=4
+####GET DE PETS POR ID
 GET http://localhost:3000/api/pets/6877055896718d45eb6822b3
 ###GET DE PETS POR USUÁRIO
 GET http://localhost:3000/api/pets/meus

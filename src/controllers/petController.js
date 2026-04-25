@@ -32,6 +32,22 @@ exports.getPetById = async (req, res) => {
     });
   }
 };
+
+exports.getAvaiableOldPets = async (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 8;
+    const pets = await petService.getAvaiableOldPets(limit);
+    res.status(200).json({
+      message: "Pets disponíveis encontrados com sucesso",
+      data: pets,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Erro ao buscar os pets disponíveis",
+      error: error.message,
+    });
+  }
+}
 exports.getPetByUserId = async (req, res) => {
   try {
     const pets = await petService.getPetsByUserId(req.user._id);

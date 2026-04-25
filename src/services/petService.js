@@ -18,6 +18,15 @@ class PetService {
       throw new Error("Erro ao buscar o pet: " + error.message);
     }
   }
+  async getAvaiableOldPets(limit){
+    try {
+      const pets = await Pet.find({status: true}).sort({ createdAt: 1}).limit(limit);
+      return pets;
+    } catch (error) {
+      throw new Error("Erro ao buscar os pets disponíveis: " + error.message);
+    }
+  }
+
   async getPetsByUserId(userId) {
     try {
       const pets = await Pet.find({ usuario: userId });

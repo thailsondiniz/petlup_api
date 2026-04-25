@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 const userSchema = mongoose.Schema({
     name: {
@@ -13,12 +13,11 @@ const userSchema = mongoose.Schema({
     },
     telefone: {
         type: String,
-        required: [true, 'Por favor adicione um telefone'],
-        unique: true,
+        required: false,
     },
     descricao: {
         type: String,
-        unique: true,
+        required: false,
     },
     imagemPerfil: [{ type: String }],
     password: {
