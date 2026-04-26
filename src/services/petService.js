@@ -1,10 +1,17 @@
 const Pet = require("./../models/pet");
 
 class PetService {
-  async getAllPets(limit) {
+  async getAllPets(page, limit) {
     try {
-      const pets = await Pet.find().limit(limit);
-      return pets;
+      const skip = (page - 1) * limit;
+      const pets = await Pet.find().skip(skip).limit(limit);
+      const total = await Pet.countDocuments();
+      return {
+        pets,
+        total,
+        page,
+        pages: Math.ceil(total / limit),
+      };
     } catch (error) {
       throw new Error("Erro ao buscar os pets: " + error.message);
     }
