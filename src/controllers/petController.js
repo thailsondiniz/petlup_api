@@ -51,7 +51,7 @@ exports.getAvaiableOldPets = async (req, res) => {
 }
 exports.getPetByUserId = async (req, res) => {
   try {
-    const pets = await petService.getPetsByUserId(req.user._id);
+    const pets = await petService.getPetsByUserId(req.params.id);
     res.json(pets);
   } catch (error) {
     res.status(500).json({
@@ -60,6 +60,18 @@ exports.getPetByUserId = async (req, res) => {
     });
   }
 };
+
+exports.getMyPets = async (req, res) =>{
+  try {
+    const pets = await petService.getMyPets(req.user._id);
+    res.json(pets);
+  } catch (error) {
+    res.status(500).json({
+      message: "Erro ao buscar os meus pets",
+      error: error.message,
+    });
+  }
+}
 exports.createPet = async (req, res) => {
   try {
     const novoPet = await petService.createPet({

@@ -42,6 +42,16 @@ class PetService {
       throw new Error("Erro ao buscar os pets do usuário: " + error.message);
     }
   }
+
+  async getMyPets(userId){
+    try {
+      const pets = await Pet.find({ usuario: userId });
+      return pets;
+    } catch (error) {
+      throw new Error("Erro ao buscar os meus pets: " + error.message);
+    }
+  }
+  
   async createPet({ body, files, userId }) {
     try {
       const { especie, nome, raca, idade, sexo, descricao } = body;
