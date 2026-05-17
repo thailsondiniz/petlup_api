@@ -96,6 +96,7 @@ exports.updatePet = async (req, res) => {
       req.params.id,
       req.user._id,
       req.body,
+      req.files,
     );
     res.json({
       message: "Pet atualizado com sucesso",
@@ -110,6 +111,11 @@ exports.updatePet = async (req, res) => {
     if(error.message === 'FORBIDDEN') {
       return res.status(403).send("Usuário não autorizado a atualizar este pet");
     }
+
+    if(error.message === 'IMAGENS_OBRIGATORIAS') {
+      return res.status(400).json({ message: 'O pet precisa ter pelo menos uma foto.' });
+    }
+
     res.status(500).json({
       message: "Erro ao atualizar o pet",
       error: error.message,

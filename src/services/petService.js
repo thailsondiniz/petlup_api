@@ -79,7 +79,7 @@ class PetService {
       throw new Error("Erro ao criar o pet: " + error.message);
     }
   }
-  async updatePet(id, userId, petData) {
+  async updatePet(id, userId, petData, files) {
     try {
       const pet = await Pet.findById(id);
       if (!pet) {
@@ -88,7 +88,32 @@ class PetService {
       if (pet.usuario.toString() !== userId.toString()) {
         throw new Error('FORBIDDEN');
       }
-      const petAtualizado = await Pet.findByIdAndUpdate(id, petData, {
+
+      const updateData = {
+        nome: petData.nome || pet.nome,
+        especie: petData.especie || pet.especie,
+        raca: petData.raca || pet.raca,
+        idade: petData.idade || pet.idade,
+        sexo: petData.sexo || pet.sexo,
+        descricao: petData.descricao !== undefined ? petData.descricao : pet.descricao,
+        status: petData.status !== undefined ? petData.status : pet.status,
+      };
+
+      // Calcular o array final de imagens
+      let imagensBase = pet.imagens;
+      if (petData.imagensAManter !== undefined) {
+        imagensBase = JSON.parse(petData.imagensAManter);
+      }
+      const novasImagens = files?.map((file) => file.filename) || [];
+      const imagensFinal = [...imagensBase, ...novasImagens];
+
+      if (imagensFinal.length === 0) {
+        throw new Error('IMAGENS_OBRIGATORIAS');
+      }
+
+      updateData.imagens = imagensFinal;
+
+      const petAtualizado = await Pet.findByIdAndUpdate(id, updateData, {
         new: true,
       });
       return petAtualizado;

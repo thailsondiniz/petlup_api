@@ -31,7 +31,7 @@ router.get('/my', protect, getMyPets);
 // Buscar pet por ID
 router.get('/:id', getPetById);
 // Atualizar pet
-router.put('/:id', protect, updatePet);
+router.patch('/:id', protect, upload.array('imagens', 3), updatePet);
 // Deletar pet por ID
 router.delete('/:id', protect, deletePetById);
 
