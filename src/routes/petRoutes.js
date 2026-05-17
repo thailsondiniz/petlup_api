@@ -25,7 +25,7 @@ router.get('/old', getAvaiableOldPets);
 // Criar novo pet
 router.post('/', protect, upload.array('imagens', 3), createPet);
 //buscar pets do usuario 
-router.get('/user/:id', protect, getPetByUserId);
+router.get('/user/:id', getPetByUserId);
 // Buscar meus pets
 router.get('/my', protect, getMyPets);
 // Buscar pet por ID

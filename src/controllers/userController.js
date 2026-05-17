@@ -1,3 +1,4 @@
+const { create } = require("../models/pet");
 const User = require("../models/user");
 const UserService = require("../services/userService");
 
@@ -40,7 +41,13 @@ exports.findUserById = async (req, res) => {
   try {
     const usuario = await User.findById(req.params.id);
     if (usuario) {
-      res.json(usuario);
+      res.json({
+        _id: usuario._id,
+        name: usuario.name,
+        description: usuario.description,
+        imagemPerfil: usuario.imagemPerfil,
+        createdAt: usuario.createdAt,
+      });
     } else {
       res.status(404).send("Usuário não encontrado");
     }
