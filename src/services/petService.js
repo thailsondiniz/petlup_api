@@ -57,9 +57,9 @@ class PetService {
       const { especie, nome, raca, idade, sexo, descricao } = body;
       const imagens = files?.map((file) => file.filename) || [];
 
-      if (!especie || !nome || !raca || !sexo || imagens.length === 0) {
+      if (!especie || !nome || !raca || !sexo || !body.estado || !body.cidade || imagens.length === 0) {
         throw new Error(
-          "Campos obrigatórios ausentes: especie, nome, raca, sexo e pelo menos uma imagem são necessários.",
+          "Campos obrigatórios ausentes: especie, nome, raca, sexo, estado, cidade e pelo menos uma imagem são necessários.",
         );
       }
 
@@ -69,6 +69,8 @@ class PetService {
         raca,
         idade,
         sexo,
+        estado: body.estado,
+        cidade: body.cidade,
         descricao,
         imagens,
         usuario: userId,
@@ -94,6 +96,8 @@ class PetService {
         especie: petData.especie || pet.especie,
         raca: petData.raca || pet.raca,
         idade: petData.idade || pet.idade,
+        estado: petData.estado || pet.estado,
+        cidade: petData.cidade || pet.cidade,
         sexo: petData.sexo || pet.sexo,
         descricao: petData.descricao !== undefined ? petData.descricao : pet.descricao,
         status: petData.status !== undefined ? petData.status : pet.status,

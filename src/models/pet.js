@@ -8,6 +8,8 @@ const petSchema = new mongoose.Schema(
     idade: { type: String, required: true },
     sexo: { type: String, enum: ['Macho', 'Femea'], required: true },
     descricao: { type: String },
+    cidade: { type: String, required: true },
+    estado: { type: String, required: true },
     imagens: [{ type: String, required: true }],
     usuario: {
       type: mongoose.Schema.Types.ObjectId,
