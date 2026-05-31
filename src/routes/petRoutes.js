@@ -3,8 +3,7 @@ const router = express.Router();
 const { protect } = require('../middleware/auth');
 const path = require('path');
 const multer = require('multer');
-const { getAllPets, getPetById, deletePetById, getPetByUserId, createPet, updatePet, getAvaiableOldPets, getMyPets } = require('../controllers/petController');
-
+const { getAllPets, getPetById, deletePetById, getPetByUserId, createPet, updatePet, getMyPets, getPetsByLocation } = require('../controllers/petController');
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -21,7 +20,9 @@ const upload = multer({ storage });
 // Requisição da lista de pets
 router.get('/', getAllPets);
 // Get pets antigos disponíveis
-router.get('/old', getAvaiableOldPets);
+// router.get('/old', getAvaiableOldPets);
+// Get pets por localização
+router.post('/mylocation', getPetsByLocation);
 // Criar novo pet
 router.post('/', protect, upload.array('imagens', 3), createPet);
 //buscar pets do usuario 
