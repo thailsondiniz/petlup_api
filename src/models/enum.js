@@ -19,8 +19,19 @@ const racasGato = [
 
 const todasRacas = [...racasCachorro, ...racasGato];
 
+const categoriaReport = {
+  type: String,
+  enum: [
+    "conteudo_inadequado",
+    "spam",
+    "informacao_falsa",
+    "maus_tratos"
+  ]
+}
+
 module.exports = {
   racasCachorro,
   racasGato,
-  todasRacas
+  todasRacas,
+  categoriaReport
 };

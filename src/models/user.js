@@ -24,6 +24,14 @@ const userSchema = mongoose.Schema({
         type: String,
         required: [true, 'Por favor adicione uma senha'],
     },
+    role: {
+        type: String,
+        enum: ['user', 'admin', 'moderator']
+    },
+    isBlocked: {
+        type: Boolean,
+        default: false,
+    }
 }, {
     timestamps: true,
 });

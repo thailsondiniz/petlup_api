@@ -10,6 +10,7 @@ const petRoutes = require('./src/routes/petRoutes');
 const postRoutes = require('./src/routes/postRoutes')
 const enumsRoutes = require("./src/routes/enums");
 const adoptionRoutes = require('./src/routes/adoptionRoutes');
+const reportRoutes = require('./src/routes/reportRoutes');
 const app = express();
 app.use(express.json());
 app.use(cors()); 
@@ -22,6 +23,7 @@ app.use('/api/pets', petRoutes);
 app.use("/api/enums", enumsRoutes);
 app.use("/api/posts", postRoutes);
 app.use('/api/adoptions', adoptionRoutes);
+app.use('api/reports', reportRoutes)
 
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('Conectado ao MongoDB'))
