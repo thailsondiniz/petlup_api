@@ -23,7 +23,7 @@ app.use('/api/pets', petRoutes);
 app.use("/api/enums", enumsRoutes);
 app.use("/api/posts", postRoutes);
 app.use('/api/adoptions', adoptionRoutes);
-app.use('api/reports', reportRoutes)
+app.use('/api/reports', reportRoutes)
 
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('Conectado ao MongoDB'))

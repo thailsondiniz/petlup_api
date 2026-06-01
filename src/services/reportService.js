@@ -1,5 +1,5 @@
 const Report = require("../models/report");
-const Pet = require("../models/Pet");
+const Pet = require("../models/pet");
 const mongoose = require("mongoose");
 
 class ReportService {
