@@ -76,13 +76,17 @@ exports.getMyPets = async (req, res) => {
 };
 exports.getPetsByLocation = async (req, res) => {
   try {
-    const { estado, cidade} = req.body.body || req.body;
+    const { estado, cidade, page, limit } = req.body.body || req.body;
+    const pageNum = parseInt(page || req.query.page) || 1;
+    const limitNum = parseInt(limit || req.query.limit) || 10;
     
-   const pets = await petService.getPetsByLocation(
+    const result = await petService.getPetsByLocation(
       estado,
-      cidade
+      cidade,
+      pageNum,
+      limitNum
     );
-    res.json(pets);
+    res.json(result);
   } catch (error) {
     res.status(500).json({
       message: "Erro ao buscar pets por localização",

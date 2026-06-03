@@ -73,10 +73,23 @@ class PetService {
     }
   }
 
-  async getPetsByLocation(estado, cidade){
+  async getPetsByLocation(estado, cidade, page = 1, limit = 10){
     try {
-      const pets = await Pet.find({estado, cidade});
-      return pets;
+      const skip = (page - 1) * limit;
+      const query = {};
+      if (estado) query.estado = estado;
+      if (cidade) query.cidade = cidade;
+
+      const pets = await Pet.find(query)
+        .skip(skip)
+        .limit(limit);
+      const total = await Pet.countDocuments(query);
+      return {
+        pets,
+        total,
+        page,
+        pages: Math.ceil(total / limit),
+      };
     } catch (error) {
       throw new Error("Erro ao buscar pets: " + error.message);
     }
