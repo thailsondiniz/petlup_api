@@ -6,7 +6,7 @@ class ReportService {
   async getAllReports(limit) {
     try {
       const reports = await Report.find()
-        .populate("Pet")
+        .populate("pet")
         .sort({ createdAt: -1 })
         .limit(limit || 50);
       return reports;
@@ -26,9 +26,11 @@ class ReportService {
 
   async createReport(body) {
     try {
-      const { pet, email, motivo, nome } = body;
+      const { pet, email, motivo, nome, descricao } = body;
 
-      if (!pet || !email || !motivo) {
+      const resolvedEmail = (email && email.trim()) ? email.toLowerCase() : "anonimo@petlup.com.br";
+
+      if (!pet || !motivo) {
         throw new Error("Campos obrigatórios ausentes");
       }
 
@@ -44,7 +46,7 @@ class ReportService {
 
       const reportExists = await Report.findOne({
         pet,
-        email: email.toLowerCase(),
+        email: resolvedEmail,
       });
 
       if (reportExists) {
@@ -53,9 +55,10 @@ class ReportService {
 
       const newReport = new Report({
         pet,
-        nome,
-        email,
+        nome: nome || "Anônimo",
+        email: resolvedEmail,
         motivo,
+        descricao,
       });
 
       await newReport.save();

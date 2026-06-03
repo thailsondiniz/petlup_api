@@ -3,9 +3,10 @@ const router = express.Router();
 const { protect } = require('../middleware/auth');
 const { adminOnly } = require('../middleware/authAdmin');
 
-const { getAllReports, getReportById, createReport } = require('../controllers/reportController');
+const { getAllReports, getReportById, createReport, getDashboardStats } = require('../controllers/reportController');
 
 router.get('/', protect, adminOnly, getAllReports);
+router.get('/stats/dashboard', protect, adminOnly, getDashboardStats);
 router.get('/:id', protect, adminOnly, getReportById);
 router.post('/', createReport);
 

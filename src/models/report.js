@@ -13,7 +13,6 @@ const reportSchema = mongoose.Schema(
     },
     email: {
         type: String,
-        required: true,
         trim: true,
         lowercase: true,
         index:true,
@@ -23,6 +22,10 @@ const reportSchema = mongoose.Schema(
       required: true,
       trim: true,
       maxlength: 1000,
+    },
+    descricao: {
+      type: String,
+      trim: true,
     },
     status: {
       type: String,

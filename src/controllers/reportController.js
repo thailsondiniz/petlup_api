@@ -1,8 +1,10 @@
 const ReportService = require('../services/reportService');
+const Pet = require('../models/pet');
+const Report = require('../models/report');
 
 exports.getAllReports = async (req, res) =>{
     try {
-        const reports = await ReportService.getAllReports(10);
+        const reports = await ReportService.getAllReports(100); // Increased limit to 100 for more visibility in admin
         res.status(200).json({
             message: "Denúncias encontradas com sucesso",
             dataReports: reports
@@ -21,7 +23,7 @@ exports.getReportById = async (req, res) =>{
         if(report){
             res.json(report);
         }else{
-            res.status(404).send('Denúncia não encontrado');
+            res.status(404).send('Denúncia não encontrada');
         }
     } catch (error) {
         res.status(500).json({
@@ -33,9 +35,7 @@ exports.getReportById = async (req, res) =>{
 
 exports.createReport = async (req, res) =>{
     try {
-        const newReport = await ReportService.createReport({
-            body: req.body
-        });
+        const newReport = await ReportService.createReport(req.body);
         res.status(201).json({
             message: "Denúncia cadastrada com sucesso",
             data: newReport
@@ -47,3 +47,26 @@ exports.createReport = async (req, res) =>{
         })
     }
 }
+
+exports.getDashboardStats = async (req, res) => {
+    try {
+        const totalPets = await Pet.countDocuments();
+        const availablePets = await Pet.countDocuments({ status: true });
+        const adoptedPets = await Pet.countDocuments({ status: false });
+        const totalReports = await Report.countDocuments();
+        res.status(200).json({
+            message: "Métricas obtidas com sucesso",
+            data: {
+                totalPets,
+                availablePets,
+                adoptedPets,
+                totalReports
+            }
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Erro ao buscar métricas do dashboard",
+            error: error.message
+        });
+    }
+};

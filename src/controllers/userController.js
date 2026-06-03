@@ -29,6 +29,7 @@ exports.loginUser = async (req, res) => {
       user: {
         _id: user.id,
         name: user.name,
+        role: user.role || "user",
       },
     });
   } catch (error) {

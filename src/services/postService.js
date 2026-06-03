@@ -36,6 +36,7 @@ class PostService{
                 image
             });
             await newPost.save();
+            return newPost;
         } catch (error) {
             throw new Error("Erro ao criar o post: " + error.message);
         }
