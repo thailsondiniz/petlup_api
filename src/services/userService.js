@@ -37,7 +37,6 @@ class UserService {
 
       if (user && (await bcrypt.compare(password, user.password))) {
         user.token = generateToken(user.id);
-        await user.save();
         return user;
       } else {
         throw new Error("Credenciais inválidas");

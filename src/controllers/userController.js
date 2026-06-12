@@ -45,7 +45,7 @@ exports.findUserById = async (req, res) => {
       res.json({
         _id: usuario._id,
         name: usuario.name,
-        description: usuario.description,
+        descricao: usuario.descricao,
         imagemPerfil: usuario.imagemPerfil,
         createdAt: usuario.createdAt,
       });

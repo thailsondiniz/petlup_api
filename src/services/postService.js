@@ -62,7 +62,7 @@ class PostService{
             const post = await Post.findByIdAndDelete(id);
             return post;
         } catch (error) {
-            throw new Error("Erro ao deletar o pet: " + error.message);
+            throw new Error("Erro ao deletar o post: " + error.message);
         }
     }
 }

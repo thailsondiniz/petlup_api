@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { protect } = require('../middleware/auth');
-const { adminOnly } = require('../middleware/authAdmin');
+const { adminOnly, checkPetOwnershipOrAdmin } = require('../middleware/authAdmin');
 const path = require('path');
 const multer = require('multer');
 const { getAllPets, getPetById, deletePetById, getPetByUserId, createPet, updatePet, getMyPets, getPetsByLocation } = require('../controllers/petController');
@@ -35,7 +35,7 @@ router.get('/:id', getPetById);
 // Atualizar pet
 router.patch('/:id', protect, upload.array('imagens', 3), updatePet);
 // Deletar pet por ID
-router.delete('/:id', protect, adminOnly, deletePetById);
+router.delete('/:id', protect, checkPetOwnershipOrAdmin, deletePetById);
 
 
 module.exports = router;
