@@ -16,14 +16,18 @@ const protect = async (req, res, next) => {
 
       req.user = await User.findById(decoded.id).select('-password');
 
-      next();
+      if (!req.user) {
+        return res.status(401).json({ message: 'Não autorizado, usuário não encontrado' });
+      }
+
+      return next();
     } catch (error) {
-      res.status(401).json({ message: 'Não autorizado, token inválido' });
+      return res.status(401).json({ message: 'Não autorizado, token inválido' });
     }
   }
 
   if (!token) {
-    res.status(401).json({ message: 'Não autorizado, sem token' });
+    return res.status(401).json({ message: 'Não autorizado, sem token' });
   }
 };
 
