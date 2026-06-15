@@ -4,7 +4,7 @@ const { protect } = require('../middleware/auth');
 const { adminOnly, checkPetOwnershipOrAdmin } = require('../middleware/authAdmin');
 const path = require('path');
 const multer = require('multer');
-const { getAllPets, getPetById, deletePetById, getPetByUserId, createPet, updatePet, getMyPets, getPetsByLocation } = require('../controllers/petController');
+const { getAllPets, getPetById, deletePetById, getPetByUserId, createPet, updatePet, getMyPets, getPetsByLocation, getPublicStats } = require('../controllers/petController');
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -30,6 +30,8 @@ router.post('/', protect, upload.array('imagens', 3), createPet);
 router.get('/user/:id', getPetByUserId);
 // Buscar meus pets
 router.get('/my', protect, getMyPets);
+// Buscar estatísticas públicas de adoção
+router.get('/stats/public', getPublicStats);
 // Buscar pet por ID
 router.get('/:id', getPetById);
 // Atualizar pet

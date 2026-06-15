@@ -166,3 +166,28 @@ exports.deletePetById = async (req, res) => {
     });
   }
 };
+
+exports.getPublicStats = async (req, res) => {
+  try {
+    const adoptedCount = await Pet.countDocuments({ status: false });
+
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const adoptedTodayCount = await Pet.countDocuments({
+      status: false,
+      updatedAt: { $gte: startOfToday }
+    });
+
+    res.status(200).json({
+      message: "Estatísticas obtidas com sucesso",
+      adoptedCount,
+      adoptedTodayCount
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Erro ao buscar estatísticas",
+      error: error.message
+    });
+  }
+};
