@@ -23,7 +23,7 @@ const upload = multer({ storage });
 router.get('/', getAllPosts);
 router.get('/:id', getPostById);
 router.post('/', protect, adminOnly, upload.array('image', 1), createPost);
-router.put('/:id', protect, adminOnly, updatePost);
+router.put('/:id', protect, adminOnly, upload.array('image', 1), updatePost);
 router.delete('/:id', protect, adminOnly, deletePostById)
 
 

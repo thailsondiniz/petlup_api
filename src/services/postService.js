@@ -42,13 +42,22 @@ class PostService{
         }
     }
 
-    async updatePost(id, postData) {
+    async updatePost(id, { body, files }) {
     try {
       const post = await Post.findById(id);
       if (!post) {
         throw new Error('NOT_FOUND');
       }
-      const postUpdate = await Post.findByIdAndUpdate(id, postData, {
+      const { title, content } = body;
+      const updateData = {};
+      if (title !== undefined) updateData.title = title;
+      if (content !== undefined) updateData.content = content;
+      
+      if (files && files.length > 0) {
+        updateData.image = files.map((file) => file.filename);
+      }
+
+      const postUpdate = await Post.findByIdAndUpdate(id, updateData, {
         new: true,
       });
       return postUpdate;

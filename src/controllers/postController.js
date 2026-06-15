@@ -50,7 +50,10 @@ exports.createPost = async (req, res) => {
 
 exports.updatePost = async (req, res) => {
   try {
-    const postUpdate = await PostService.updatePost(req.params.id, req.body);
+    const postUpdate = await PostService.updatePost(req.params.id, {
+      body: req.body,
+      files: req.files,
+    });
     res.json({
       message: "Post atualizado com sucesso",
       data: postUpdate,
