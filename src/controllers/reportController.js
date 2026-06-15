@@ -70,3 +70,18 @@ exports.getDashboardStats = async (req, res) => {
         });
     }
 };
+
+exports.updateReportStatus = async (req, res) => {
+    try {
+        const updatedReport = await ReportService.updateReportStatus(req.params.id, req.body);
+        res.status(200).json({
+            message: "Status da denúncia atualizado com sucesso",
+            data: updatedReport
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Erro ao atualizar o status da denúncia",
+            error: error.message
+        })
+    }
+};

@@ -67,6 +67,23 @@ class ReportService {
       throw new Error("Erro ao criar denúncia: " + error.message);
     }
   }
+
+  async updateReportStatus(id, body){
+    try{
+      const updatedReport = await Report.findByIdAndUpdate(
+        id,
+        body,
+        { new: true, runValidators: true }
+      );
+
+      if(!updatedReport){
+        throw new Error("Denúncia não encontrada");
+      }
+      return updatedReport;
+    }catch(error){
+      throw new Error("Erro ao atualizar o status da denúncia: " + error.message);
+    }
+  }
 }
 
 module.exports = new ReportService();
