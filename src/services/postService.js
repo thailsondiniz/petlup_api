@@ -1,4 +1,5 @@
-const Post = require('../models/postBlog')
+const Post = require('../models/postBlog');
+const { uploadToCloudinary, deleteFromCloudinary, extractPublicIdFromUrl } = require("./cloudinaryService");
 
 class PostService{
     async getAllPosts(limit){
@@ -22,13 +23,17 @@ class PostService{
     async createPost({body, files}){
         try {
             const {title, content} = body;
-            const image = files?.map((file) => file.filename) || [];
 
-            if(!title || !content || image.length === 0){
+            if(!title || !content || !files || files.length === 0){
                 throw new Error(
                     "Campos obrigatórios ausentes: título, conteúdo e pelo menos uma imagem são necessários."
                 );
             }
+
+            // Faz upload das imagens para o Cloudinary
+            const uploadPromises = files.map((file) => uploadToCloudinary(file.buffer, "petlup/blog"));
+            const uploadResults = await Promise.all(uploadPromises);
+            const image = uploadResults.map((result) => result.secure_url);
 
             const newPost = new Post({
                 title,
@@ -54,7 +59,20 @@ class PostService{
       if (content !== undefined) updateData.content = content;
       
       if (files && files.length > 0) {
-        updateData.image = files.map((file) => file.filename);
+        // Deleta as imagens antigas do Cloudinary
+        if (post.image && post.image.length > 0) {
+          for (const imgUrl of post.image) {
+            const publicId = extractPublicIdFromUrl(imgUrl);
+            if (publicId) {
+              await deleteFromCloudinary(publicId);
+            }
+          }
+        }
+
+        // Faz upload das novas imagens
+        const uploadPromises = files.map((file) => uploadToCloudinary(file.buffer, "petlup/blog"));
+        const uploadResults = await Promise.all(uploadPromises);
+        updateData.image = uploadResults.map((result) => result.secure_url);
       }
 
       const postUpdate = await Post.findByIdAndUpdate(id, updateData, {
@@ -68,8 +86,23 @@ class PostService{
 
     async deletePostById(id){
         try {
-            const post = await Post.findByIdAndDelete(id);
-            return post;
+            const post = await Post.findById(id);
+            if (!post) {
+              return null;
+            }
+
+            // Deleta as imagens antigas do Cloudinary
+            if (post.image && post.image.length > 0) {
+              for (const imgUrl of post.image) {
+                const publicId = extractPublicIdFromUrl(imgUrl);
+                if (publicId) {
+                  await deleteFromCloudinary(publicId);
+                }
+              }
+            }
+
+            const postDeletado = await Post.findByIdAndDelete(id);
+            return postDeletado;
         } catch (error) {
             throw new Error("Erro ao deletar o post: " + error.message);
         }

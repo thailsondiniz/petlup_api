@@ -1,4 +1,5 @@
 const Pet = require("./../models/pet");
+const { uploadToCloudinary, deleteFromCloudinary, extractPublicIdFromUrl } = require("./cloudinaryService");
 
 class PetService {
   async getAllPets(page, limit, sort, status) {
@@ -97,22 +98,27 @@ class PetService {
 
   async createPet({ body, files, userId }) {
     try {
-      const { especie, nome, raca, idade, sexo, descricao } = body;
-      const imagens = files?.map((file) => file.filename) || [];
+      const { especie, nome, raca, idade, sexo, estado, cidade, descricao } = body;
 
       if (
         !especie ||
         !nome ||
         !raca ||
         !sexo ||
-        !body.estado ||
-        !body.cidade ||
-        imagens.length === 0
+        !estado ||
+        !cidade ||
+        !files ||
+        files.length === 0
       ) {
         throw new Error(
           "Campos obrigatórios ausentes: especie, nome, raca, sexo, estado, cidade e pelo menos uma imagem são necessários.",
         );
       }
+
+      // Faz upload das imagens para o Cloudinary
+      const uploadPromises = files.map((file) => uploadToCloudinary(file.buffer, "petlup/pets"));
+      const uploadResults = await Promise.all(uploadPromises);
+      const imagens = uploadResults.map((result) => result.secure_url);
 
       const novoPet = new Pet({
         especie,
@@ -120,8 +126,8 @@ class PetService {
         raca,
         idade,
         sexo,
-        estado: body.estado,
-        cidade: body.cidade,
+        estado,
+        cidade,
         descricao,
         imagens,
         usuario: userId,
@@ -132,6 +138,7 @@ class PetService {
       throw new Error("Erro ao criar o pet: " + error.message);
     }
   }
+
   async updatePet(id, userId, petData, files) {
     try {
       const pet = await Pet.findById(id);
@@ -160,7 +167,24 @@ class PetService {
       if (petData.imagensAManter !== undefined) {
         imagensBase = JSON.parse(petData.imagensAManter);
       }
-      const novasImagens = files?.map((file) => file.filename) || [];
+
+      // Deletar as imagens removidas do Cloudinary
+      const imagensRemovidas = pet.imagens.filter((img) => !imagensBase.includes(img));
+      for (const imgUrl of imagensRemovidas) {
+        const publicId = extractPublicIdFromUrl(imgUrl);
+        if (publicId) {
+          await deleteFromCloudinary(publicId);
+        }
+      }
+
+      // Fazer upload das novas imagens para o Cloudinary, se houver
+      let novasImagens = [];
+      if (files && files.length > 0) {
+        const uploadPromises = files.map((file) => uploadToCloudinary(file.buffer, "petlup/pets"));
+        const uploadResults = await Promise.all(uploadPromises);
+        novasImagens = uploadResults.map((result) => result.secure_url);
+      }
+
       const imagensFinal = [...imagensBase, ...novasImagens];
 
       if (imagensFinal.length === 0) {
@@ -177,14 +201,31 @@ class PetService {
       throw error;
     }
   }
+
   async deletePetById(id) {
     try {
-      const pet = await Pet.findByIdAndDelete(id);
-      return pet;
+      const pet = await Pet.findById(id);
+      if (!pet) {
+        return null;
+      }
+
+      // Deleta as imagens associadas no Cloudinary
+      if (pet.imagens && pet.imagens.length > 0) {
+        for (const imgUrl of pet.imagens) {
+          const publicId = extractPublicIdFromUrl(imgUrl);
+          if (publicId) {
+            await deleteFromCloudinary(publicId);
+          }
+        }
+      }
+
+      const petDeletado = await Pet.findByIdAndDelete(id);
+      return petDeletado;
     } catch (error) {
       throw new Error("Erro ao deletar o pet: " + error.message);
     }
   }
+
 }
 
 module.exports = new PetService();
