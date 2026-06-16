@@ -26,8 +26,17 @@ app.use('/api/adoptions', adoptionRoutes);
 app.use('/api/reports', reportRoutes)
 
 mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log('Conectado ao MongoDB'))
+    .then(() => console.log('Conectado ao MongoDB Atlas'))
     .catch((error) => console.error('Erro ao conectar ao MongoDB:', error));
+
+mongoose.connection.on('error', err => {
+    console.error('Erro de conexão pós-inicialização do MongoDB:', err);
+});
+
+mongoose.connection.on('disconnected', () => {
+    console.warn('Conexão com o MongoDB perdida!');
+});
+
 
 app.listen(port, ()=>{
     console.log(`Servidor rodando na porta http://localhost:${port}`);
