@@ -12,8 +12,8 @@ class UserService {
     try {
       const { name, email, telefone, password } = body;
 
-      if (!name || !email || !password) {
-        throw new Error("Nome, email e senha são obrigatórios");
+      if (!name || !email || !password || !telefone) {
+        throw new Error("Nome, email, telefone e senha são obrigatórios");
       }
 
       const userExists = await User.findOne({ email });

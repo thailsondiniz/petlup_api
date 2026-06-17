@@ -23,7 +23,12 @@ app.use('/api/pets', petRoutes);
 app.use("/api/enums", enumsRoutes);
 app.use("/api/posts", postRoutes);
 app.use('/api/adoptions', adoptionRoutes);
-app.use('/api/reports', reportRoutes)
+app.use('/api/reports', reportRoutes);
+
+// Endpoint de ping para manter ativo no Render
+app.get('/api/ping', (req, res) => {
+    res.status(200).json({ status: 'ok', message: 'Keep-alive ping bem-sucedido!' });
+});
 
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('Conectado ao MongoDB Atlas'))
@@ -37,7 +42,32 @@ mongoose.connection.on('disconnected', () => {
     console.warn('Conexão com o MongoDB perdida!');
 });
 
+const http = require('http');
+const https = require('https');
+
+function startSelfPing() {
+    const url = process.env.RENDER_EXTERNAL_URL || process.env.API_URL;
+    if (!url) {
+        console.log('Self-ping desativado: RENDER_EXTERNAL_URL ou API_URL não configurada.');
+        return;
+    }
+
+    const pingUrl = `${url.replace(/\/$/, '')}/api/ping`;
+    const interval = 10 * 60 * 1000; // 10 minutos
+
+    setInterval(() => {
+        const client = pingUrl.startsWith('https') ? https : http;
+        client.get(pingUrl, (res) => {
+            console.log(`Self-ping enviado para ${pingUrl} - Status: ${res.statusCode}`);
+        }).on('error', (err) => {
+            console.error('Erro no self-ping:', err.message);
+        });
+    }, interval);
+
+    console.log(`Self-ping configurado para ${pingUrl} a cada 10 minutos.`);
+}
 
 app.listen(port, ()=>{
-    console.log(`Servidor rodando na porta http://localhost:${port}`);
+    console.log(`Servidor rodando com sucesso!`);
+    startSelfPing();
 })

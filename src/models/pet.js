@@ -21,6 +21,11 @@ const petSchema = new mongoose.Schema(
   { collection: "petsLista", timestamps: true },
 );
 
+petSchema.index({ estado: 1, cidade: 1 });
+petSchema.index({ usuario: 1 });
+petSchema.index({ status: 1 });
+petSchema.index({ createdAt: -1 });
+
 const Pet = mongoose.model("Pet", petSchema);
 
 module.exports = Pet;

@@ -10,10 +10,25 @@ const userSchema = mongoose.Schema({
         type: String,
         required: [true, 'Por favor adicione um email'],
         unique: true,
+        trim: true,
+        lowercase: true,
+        validate: {
+            validator: function (v) {
+                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+            },
+            message: props => `${props.value} não é um e-mail válido!`
+        }
     },
     telefone: {
         type: String,
-        required: false,
+        required: [true, 'Por favor adicione um telefone'],
+        validate: {
+            validator: function (v) {
+                const clean = v.replace(/\D/g, '');
+                return clean.length >= 10 && clean.length <= 11;
+            },
+            message: props => `${props.value} não é um telefone válido! Deve conter o DDD e ter 10 ou 11 dígitos.`
+        }
     },
     descricao: {
         type: String,
