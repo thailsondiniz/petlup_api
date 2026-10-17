@@ -106,8 +106,9 @@ exports.createPet = async (req, res) => {
       data: novoPet,
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Erro ao cadastrar o pet",
+    const statusCode = error.statusCode || 500;
+    res.status(statusCode).json({
+      message: error.message || "Erro ao cadastrar o pet",
       error: error.message,
     });
   }

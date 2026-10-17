@@ -3,14 +3,15 @@ const router = express.Router();
 const { protect } = require('../middleware/auth');
 const { adminOnly, checkPetOwnershipOrAdmin } = require('../middleware/authAdmin');
 const upload = require('../middleware/upload');
+const { createPetLimiter } = require('../middleware/rateLimiter');
 const { getAllPets, getPetById, deletePetById, getPetByUserId, createPet, updatePet, getMyPets, getPetsByLocation, getPublicStats } = require('../controllers/petController');
 
 // Requisição da lista de pets
 router.get('/', getAllPets);
 // Get pets por localização
 router.post('/mylocation', getPetsByLocation);
-// Criar novo pet
-router.post('/', protect, upload.array('imagens', 3), createPet);
+// Criar novo pet (protegido por auth, rate limit e upload)
+router.post('/', protect, createPetLimiter, upload.array('imagens', 3), createPet);
 //buscar pets do usuario 
 router.get('/user/:id', getPetByUserId);
 // Buscar meus pets

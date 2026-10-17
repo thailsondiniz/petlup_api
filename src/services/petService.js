@@ -1,6 +1,9 @@
 const Pet = require("./../models/pet");
 const { uploadToCloudinary, deleteFromCloudinary, extractPublicIdFromUrl } = require("./cloudinaryService");
 
+// Lock em memória para impedir requisições simultâneas (duplo clique / oscilação de rede) do mesmo usuário
+const activeUserCreations = new Map();
+
 class PetService {
   async getAllPets(page, limit, sort, status) {
     try {
@@ -97,24 +100,58 @@ class PetService {
   }
 
   async createPet({ body, files, userId }) {
+    const { especie, nome, raca, idade, sexo, estado, cidade, descricao } = body;
+
+    if (
+      !especie ||
+      !nome ||
+      !raca ||
+      !sexo ||
+      !estado ||
+      !cidade ||
+      !files ||
+      files.length === 0
+    ) {
+      const err = new Error(
+        "Campos obrigatórios ausentes: especie, nome, raca, sexo, estado, cidade e pelo menos uma imagem são necessários.",
+      );
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const userIdStr = userId.toString();
+
+    // 1. In-flight Lock: impede múltiplos envios simultâneos (duplo clique / requisições paralelas)
+    const activeLockTime = activeUserCreations.get(userIdStr);
+    if (activeLockTime && Date.now() - activeLockTime < 60000) {
+      const err = new Error("Já existe um cadastro de pet em processamento para sua conta. Por favor, aguarde a conclusão.");
+      err.statusCode = 429;
+      throw err;
+    }
+
+    // 2. Trava anti-duplicidade no banco: impede cadastro idêntico recente (últimos 90 segundos)
+    const duplicateWindowMs = 90 * 1000;
+    const sanitizedNome = String(nome).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const recentDuplicate = await Pet.findOne({
+      usuario: userId,
+      nome: { $regex: new RegExp(`^${sanitizedNome}$`, "i") },
+      especie: especie,
+      createdAt: { $gte: new Date(Date.now() - duplicateWindowMs) },
+    });
+
+    if (recentDuplicate) {
+      const err = new Error(
+        "Este pet já foi cadastrado recentemente! Se houve alguma oscilação de conexão, fique tranquilo pois o cadastro já foi recebido com sucesso.",
+      );
+      err.statusCode = 409;
+      err.duplicatePet = recentDuplicate;
+      throw err;
+    }
+
+    // Registra o lock do usuário durante o upload e salvamento
+    activeUserCreations.set(userIdStr, Date.now());
+
     try {
-      const { especie, nome, raca, idade, sexo, estado, cidade, descricao } = body;
-
-      if (
-        !especie ||
-        !nome ||
-        !raca ||
-        !sexo ||
-        !estado ||
-        !cidade ||
-        !files ||
-        files.length === 0
-      ) {
-        throw new Error(
-          "Campos obrigatórios ausentes: especie, nome, raca, sexo, estado, cidade e pelo menos uma imagem são necessários.",
-        );
-      }
-
       // Faz upload das imagens para o Cloudinary
       const uploadPromises = files.map((file) => uploadToCloudinary(file.buffer, "petlup/pets"));
       const uploadResults = await Promise.all(uploadPromises);
@@ -122,7 +159,7 @@ class PetService {
 
       const novoPet = new Pet({
         especie,
-        nome,
+        nome: String(nome).trim(),
         raca,
         idade,
         sexo,
@@ -135,7 +172,12 @@ class PetService {
       await novoPet.save();
       return novoPet;
     } catch (error) {
-      throw new Error("Erro ao criar o pet: " + error.message);
+      const err = new Error(error.message || "Erro ao processar criação do pet");
+      err.statusCode = error.statusCode || 500;
+      throw err;
+    } finally {
+      // Libera o lock
+      activeUserCreations.delete(userIdStr);
     }
   }
 

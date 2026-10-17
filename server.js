@@ -12,6 +12,7 @@ const enumsRoutes = require("./src/routes/enums");
 const adoptionRoutes = require('./src/routes/adoptionRoutes');
 const reportRoutes = require('./src/routes/reportRoutes');
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json());
 app.use(cors()); 
 const port = process.env.PORT || 3000;

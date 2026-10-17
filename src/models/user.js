@@ -35,13 +35,18 @@ const userSchema = mongoose.Schema({
         required: false,
     },
     imagemPerfil: [{ type: String }],
+    imagemCapa: { type: String, default: null },
+    passwordResetToken: { type: String, default: null },
+    passwordResetExpires: { type: Date, default: null },
+    passwordResetLastSent: { type: Date, default: null },
     password: {
         type: String,
         required: [true, 'Por favor adicione uma senha'],
     },
     role: {
         type: String,
-        enum: ['user', 'admin', 'moderator']
+        enum: ['user', 'admin', 'moderator'],
+        default: 'user'
     },
     isBlocked: {
         type: Boolean,
