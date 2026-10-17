@@ -50,13 +50,9 @@ exports.requestContact = async (req, res) => {
     let texto = `Olá! Me chamo *${nome}* e tenho interesse no pet *${pet.nome}* pelo Petlup 🐾\n\n`;
 
     if (mensagem && mensagem.trim()) {
-      texto += `💬 *Minha mensagem:* "${mensagem.trim()}"\n\n`;
+      texto += `${mensagem.trim()}\n\n`;
     }
 
-    texto += `🐾 *Pet:* ${pet.nome} (${pet.especie || "Pet"} • ${pet.raca || "Sem raça definida"})\n`;
-    if (pet.cidade && pet.estado) {
-      texto += `📍 *Localização:* ${pet.cidade} - ${pet.estado}\n`;
-    }
     texto += `🔗 *Ver anúncio:* ${shareUrl}\n`;
 
     const url = `https://wa.me/55${numero}?text=${encodeURIComponent(texto)}`;
