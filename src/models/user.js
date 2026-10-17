@@ -39,6 +39,7 @@ const userSchema = mongoose.Schema({
     passwordResetToken: { type: String, default: null },
     passwordResetExpires: { type: Date, default: null },
     passwordResetLastSent: { type: Date, default: null },
+    favoritos: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Pet' }],
     password: {
         type: String,
         required: [true, 'Por favor adicione uma senha'],

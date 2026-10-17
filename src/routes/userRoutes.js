@@ -9,6 +9,8 @@ const {
   updateUserCoverPhoto,
   forgotPassword,
   resetPassword,
+  getFavorites,
+  toggleFavorite,
 } = require('../controllers/userController');
 const { protect } = require('../middleware/auth');
 const upload = require('../middleware/upload');
@@ -26,6 +28,10 @@ router.get('/:id', findUserById);
 // Rotas de recuperação de senha (protegidas com rate limit contra spam/força bruta)
 router.post('/auth/forgot-password', forgotPasswordLimiter, forgotPassword);
 router.post('/auth/reset-password', resetPasswordLimiter, resetPassword);
+
+// Rotas de favoritos (requer autenticação)
+router.get('/favorites/my', protect, getFavorites);
+router.post('/favorites/toggle/:petId', protect, toggleFavorite);
 
 // Rotas protegidas (requer autenticação JWT)
 router.put('/:id', protect, updateUser);

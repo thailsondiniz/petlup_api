@@ -41,11 +41,23 @@ exports.requestContact = async (req, res) => {
       mensagem: mensagem || "",
     });
 
-    // Gera o link do WhatsApp no servidor — o número nunca vai para o front-end
+    // Gera o link do WhatsApp no servidor com dados do pet, link com preview e foto
     const numero = owner.telefone.replace(/\D/g, "");
-    const texto = mensagem
-      ? `Olá! Me chamo ${nome} e tenho interesse no pet *${pet.nome}*.\n\n${mensagem}`
-      : `Olá! Me chamo ${nome} e vi o pet *${pet.nome}* no Petlup. Poderia me dar mais informações?`;
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const apiUrl = process.env.RENDER_EXTERNAL_URL || process.env.API_URL || `http://localhost:${process.env.PORT || 3000}`;
+    const shareUrl = `${apiUrl}/api/pets/${pet._id}/share`;
+
+    let texto = `Olá! Me chamo *${nome}* e tenho interesse no pet *${pet.nome}* pelo Petlup 🐾\n\n`;
+
+    if (mensagem && mensagem.trim()) {
+      texto += `💬 *Minha mensagem:* "${mensagem.trim()}"\n\n`;
+    }
+
+    texto += `🐾 *Pet:* ${pet.nome} (${pet.especie || "Pet"} • ${pet.raca || "Sem raça definida"})\n`;
+    if (pet.cidade && pet.estado) {
+      texto += `📍 *Localização:* ${pet.cidade} - ${pet.estado}\n`;
+    }
+    texto += `🔗 *Ver anúncio:* ${shareUrl}\n`;
 
     const url = `https://wa.me/55${numero}?text=${encodeURIComponent(texto)}`;
 

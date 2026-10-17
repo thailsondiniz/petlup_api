@@ -4,7 +4,7 @@ const { protect } = require('../middleware/auth');
 const { adminOnly, checkPetOwnershipOrAdmin } = require('../middleware/authAdmin');
 const upload = require('../middleware/upload');
 const { createPetLimiter } = require('../middleware/rateLimiter');
-const { getAllPets, getPetById, deletePetById, getPetByUserId, createPet, updatePet, getMyPets, getPetsByLocation, getPublicStats } = require('../controllers/petController');
+const { getAllPets, getPetById, deletePetById, getPetByUserId, createPet, updatePet, getMyPets, getPetsByLocation, getPublicStats, sharePetPreview } = require('../controllers/petController');
 
 // Requisição da lista de pets
 router.get('/', getAllPets);
@@ -18,6 +18,8 @@ router.get('/user/:id', getPetByUserId);
 router.get('/my', protect, getMyPets);
 // Buscar estatísticas públicas de adoção
 router.get('/stats/public', getPublicStats);
+// Rota de compartilhamento com Open Graph (WhatsApp, redes sociais)
+router.get('/:id/share', sharePetPreview);
 // Buscar pet por ID
 router.get('/:id', getPetById);
 // Atualizar pet

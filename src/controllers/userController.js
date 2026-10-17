@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const User = require('../models/user');
+const Pet = require('../models/pet');
 const UserService = require('../services/userService');
 const { uploadToCloudinary, deleteFromCloudinary, extractPublicIdFromUrl } = require('../services/cloudinaryService');
 const { sendPasswordResetEmail } = require('../services/emailService');
@@ -277,5 +278,69 @@ exports.resetPassword = async (req, res) => {
   } catch (error) {
     console.error('Erro no resetPassword:', error);
     res.status(500).json({ message: 'Erro interno do servidor.' });
+  }
+};
+
+// Alternar favorito (adicionar ou remover)
+exports.toggleFavorite = async (req, res) => {
+  try {
+    const { petId } = req.params;
+    const userId = req.user._id;
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: 'Usuário não encontrado' });
+    }
+
+    if (!user.favoritos) {
+      user.favoritos = [];
+    }
+
+    const index = user.favoritos.findIndex((id) => id.toString() === petId.toString());
+    let isFavorited = false;
+
+    if (index > -1) {
+      user.favoritos.splice(index, 1);
+      isFavorited = false;
+    } else {
+      user.favoritos.push(petId);
+      isFavorited = true;
+    }
+
+    await user.save({ validateBeforeSave: false });
+
+    res.json({
+      message: isFavorited ? 'Pet adicionado aos favoritos!' : 'Pet removido dos favoritos!',
+      isFavorited,
+      favoritos: user.favoritos,
+    });
+  } catch (error) {
+    console.error('Erro ao alternar favorito:', error);
+    res.status(500).json({ message: 'Erro ao alternar favorito: ' + error.message });
+  }
+};
+
+// Obter lista de pets favoritados pelo usuário logado
+exports.getFavorites = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const user = await User.findById(userId).populate({
+      path: 'favoritos',
+      model: 'Pet',
+    });
+
+    if (!user) {
+      return res.status(404).json({ message: 'Usuário não encontrado' });
+    }
+
+    // Filtra caso algum pet tenha sido excluído da base
+    const petsFavoritados = (user.favoritos || []).filter(Boolean);
+
+    res.json({
+      data: petsFavoritados,
+    });
+  } catch (error) {
+    console.error('Erro ao buscar favoritos:', error);
+    res.status(500).json({ message: 'Erro ao buscar favoritos: ' + error.message });
   }
 };
